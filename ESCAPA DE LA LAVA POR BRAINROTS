@@ -1,0 +1,166 @@
+-- Escapa de la Lava por Brainrots Hub 🔥
+repeat task.wait() until game:IsLoaded()
+
+local player = game:GetService("Players").LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local UIS = game:GetService("UserInputService")
+
+-- GUI principal
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "LavaHubBrainrots"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 240, 0, 300)
+frame.Position = UDim2.new(0, 20, 0, 20)
+frame.BackgroundColor3 = Color3.fromRGB(75, 0, 130)
+frame.BorderSizePixel = 3
+frame.BorderColor3 = Color3.fromRGB(138, 43, 226)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = screenGui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 50)
+title.Text = "🔥 Escapa de la Lava por Brainrots"
+title.TextColor3 = Color3.fromRGB(173, 216, 230)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.SourceSansBold
+title.TextScaled = true
+title.Parent = frame
+
+-- Notificación fosforescente
+local function notify(msg)
+    local label = Instance.new("TextLabel", screenGui)
+    label.Size = UDim2.new(0, 300, 0, 50)
+    label.Position = UDim2.new(0.5, -150, 0.2, 0)
+    label.BackgroundTransparency = 0.3
+    label.BackgroundColor3 = Color3.fromRGB(75, 0, 130)
+    label.Text = msg
+    label.TextColor3 = Color3.fromRGB(0, 255, 255)
+    label.Font = Enum.Font.SourceSansBold
+    label.TextScaled = true
+    task.spawn(function()
+        task.wait(2)
+        for i = 1, 20 do
+            label.TextTransparency = i * 0.05
+            label.BackgroundTransparency = 0.3 + (i * 0.05)
+            task.wait(0.05)
+        end
+        label:Destroy()
+    end)
+end
+
+-- Variables globales
+local jumpOn = false
+local speedOn = false
+
+-- Botón Infinity Jump
+local btn2 = Instance.new("TextButton", frame)
+btn2.Size = UDim2.new(1, -20, 0, 40)
+btn2.Position = UDim2.new(0, 10, 0, 60)
+btn2.Text = "Infinity Jump 🦴 (OFF)"
+btn2.BackgroundColor3 = Color3.fromRGB(255, 255, 0)
+btn2.TextColor3 = Color3.fromRGB(0, 0, 0)
+btn2.Font = Enum.Font.SourceSansBold
+btn2.TextScaled = true
+btn2.MouseButton1Click:Connect(function()
+    jumpOn = not jumpOn
+    if jumpOn then
+        btn2.Text = "Infinity Jump 🦴 (ON)"
+        notify("🦴 Infinity Jump activado")
+    else
+        btn2.Text = "Infinity Jump 🦴 (OFF)"
+        notify("🦴 Infinity Jump desactivado")
+    end
+end)
+
+-- Botón Boost Speed
+local btnBoost = Instance.new("TextButton", frame)
+btnBoost.Size = UDim2.new(1, -20, 0, 40)
+btnBoost.Position = UDim2.new(0, 10, 0, 110)
+btnBoost.Text = "Boost Speed 💨 (OFF)"
+btnBoost.BackgroundColor3 = Color3.fromRGB(0, 255, 128)
+btnBoost.TextColor3 = Color3.fromRGB(0, 0, 0)
+btnBoost.Font = Enum.Font.SourceSansBold
+btnBoost.TextScaled = true
+
+btnBoost.MouseButton1Click:Connect(function()
+    speedOn = not speedOn
+    if speedOn then
+        btnBoost.Text = "Boost Speed 💨 (ON)"
+        notify("💨 Boost Speed activado")
+    else
+        btnBoost.Text = "Boost Speed 💨 (OFF)"
+        notify("💨 Boost Speed desactivado")
+    end
+end)
+
+-- Teleports
+local btn3 = Instance.new("TextButton", frame)
+btn3.Size = UDim2.new(1, -20, 0, 40)
+btn3.Position = UDim2.new(0, 10, 0, 160)
+btn3.Text = "Teleport Inicio ⬅️"
+btn3.BackgroundColor3 = Color3.fromRGB(0, 128, 255)
+btn3.TextColor3 = Color3.fromRGB(255, 255, 255)
+btn3.Font = Enum.Font.SourceSansBold
+btn3.TextScaled = true
+
+local btn4 = Instance.new("TextButton", frame)
+btn4.Size = UDim2.new(1, -20, 0, 40)
+btn4.Position = UDim2.new(0, 10, 0, 210)
+btn4.Text = "Teleport Mitad 🌀"
+btn4.BackgroundColor3 = Color3.fromRGB(138, 43, 226)
+btn4.TextColor3 = Color3.fromRGB(255, 255, 255)
+btn4.Font = Enum.Font.SourceSansBold
+btn4.TextScaled = true
+
+local btn5 = Instance.new("TextButton", frame)
+btn5.Size = UDim2.new(1, -20, 0, 40)
+btn5.Position = UDim2.new(0, 10, 0, 260)
+btn5.Text = "Teleport Final 🏁"
+btn5.BackgroundColor3 = Color3.fromRGB(255, 105, 180)
+btn5.TextColor3 = Color3.fromRGB(0, 0, 0)
+btn5.Font = Enum.Font.SourceSansBold
+btn5.TextScaled = true
+
+-- Función para enganchar al personaje nuevo
+local function setupCharacter(char)
+    local humanoid = char:WaitForChild("Humanoid")
+    local hrp = char:WaitForChild("HumanoidRootPart")
+
+    -- Infinity Jump
+    UIS.JumpRequest:Connect(function()
+        if jumpOn and humanoid and humanoid.Parent then
+            humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end)
+
+    -- Boost Speed persistente
+    humanoid:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
+        if speedOn then
+            humanoid.WalkSpeed = 120
+        end
+    end)
+
+    -- Teleports
+    btn3.MouseButton1Click:Connect(function()
+        notify("⬅️ Teleport al inicio")
+        hrp.CFrame = CFrame.new(0, 50, 0)
+    end)
+
+    btn4.MouseButton1Click:Connect(function()
+        notify("🌀 Teleport a la mitad del mapa")
+        hrp.CFrame = CFrame.new(-48, 29, -1026)
+    end)
+
+    btn5.MouseButton1Click:Connect(function()
+        notify("🏁 Teleport a la zona final")
+        hrp.CFrame = CFrame.new(11, 382, -3251)
+    end)
+end
+
+-- Enganchar al personaje actual y futuros
+setupCharacter(player.Character or player.CharacterAdded:Wait())
+player.CharacterAdded:Connect(setupCharacter)
